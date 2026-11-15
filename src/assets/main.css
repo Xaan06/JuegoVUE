@@ -1,0 +1,70 @@
+@import './base.css';
+
+#app {
+  min-height: 100vh;
+}
+
+a,
+button,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: #c97579;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.button-primary,
+.button-ghost {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.button-primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.button-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.button-ghost {
+  border-color: #514d4a;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.button-ghost:hover {
+  border-color: var(--accent-soft);
+}
