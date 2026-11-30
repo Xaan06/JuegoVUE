@@ -1,12 +1,18 @@
 <script setup>
+// la tabla del ranking. solo pinta lo q le pasan, no sabe nada de pinia ni de localStorage
+
+// me lo pasa rankingview por props
 defineProps({
-  entradas: { type: Array, required: true },
-  idDestacado: { type: String, default: null },
+  entradas: { type: Array, required: true }, // la lista de jugadores ya ordenada
+  idDestacado: { type: String, default: null }, // id de mi ultima partida para resaltarla
 })
 
+// iconos del podio, la clave es la posicion. si la posicion no esta aqui sale el numero (v-else)
 const iconos = { 1: '👑', 2: '🥈', 3: '🥉' }
+// lo q lee un lector de pantalla en vez del emoji
 const etiquetas = { 1: 'Corona de oro', 2: 'Medalla de plata', 3: 'Medalla de bronce' }
 
+// pasa la fecha guardada (formato raro tipo 2026-11-15T20:03:00Z) a algo legible: 15/11/2026, 21:03
 function formatearFecha(iso) {
   return new Date(iso).toLocaleString('es-ES', {
     day: '2-digit',

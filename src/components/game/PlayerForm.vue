@@ -2,9 +2,17 @@
 import { ref } from 'vue'
 import { useGameStore } from '../../stores/game'
 
+// el formulario del nombre antes de empezar
+
 const gameStore = useGameStore()
+
+// lo q escribes en el input, esta conectado con v-model
+// empieza con el nombre de antes por si ya habias jugado
 const nombre = ref(gameStore.nombreJugador)
 
+// al darle a comenzar (o enter): si el nombre no esta vacio empieza la partida
+// iniciarPartida cambia la fase a 'jugando' y contestview cambia este componente por gameplay
+// el if es doble proteccion porque el boton ya esta bloqueado con :disabled si esta vacio
 function comenzarPartida() {
   if (!nombre.value.trim()) return
   gameStore.iniciarPartida(nombre.value)

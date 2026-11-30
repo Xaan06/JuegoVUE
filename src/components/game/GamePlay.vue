@@ -7,33 +7,43 @@ import AudioClip from './AudioClip.vue'
 import AnswerOption from './AnswerOption.vue'
 import FeedbackMessage from './FeedbackMessage.vue'
 
-const DURACION = 5
+// gameplay es el padre de la pantalla de juego, el q lo coordina todo:
+// pone la cancion, lleva la cuenta atras, recibe los clicks y decide los colores
+
+const DURACION = 5 // segundos q suena cada cancion = tiempo q tienes para responder
 
 const gameStore = useGameStore()
-const audio = useAudioClip()
+const audio = useAudioClip() // todo lo de howler esta en el composable
 
-const tiempoRestante = ref(DURACION)
-const cuentaActiva = ref(false)
-let inicioCuenta = 0
-let intervalo = null
+const tiempoRestante = ref(DURACION) // lo q enseña audioclip (5 -> 4.9 -> 4.8...)
+const cuentaActiva = ref(false) // true mientras corren los 5 seg. si es false los botones estan bloqueados
+let inicioCuenta = 0 // hora en la q empezo a sonar (no hace falta ref porque no se pinta)
+let intervalo = null // el setInterval, lo guardo para poder pararlo
 
+// datos calculados para el template
 const pregunta = computed(() => gameStore.preguntaActual)
-const respondida = computed(() => gameStore.estadoRespuesta !== null)
-const numeroPregunta = computed(() => String(gameStore.indice + 1).padStart(2, '0'))
-const progreso = computed(() => ((gameStore.indice + 1) / gameStore.totalPreguntas) * 100)
+const respondida = computed(() => gameStore.estadoRespuesta !== null) // true si ya respondio o se acabo el tiempo
+const numeroPregunta = computed(() => String(gameStore.indice + 1).padStart(2, '0')) // 1 -> "01"
+const progreso = computed(() => ((gameStore.indice + 1) / gameStore.totalPreguntas) * 100) // % de la barra
 
+// cuantos ms han pasado desde q empezo a sonar
+// uso la hora real (performance.now) y no un contador porque setInterval no es exacto
+// el Math.min es para q nunca pase de 5000
 function msTranscurridos() {
   return Math.min(performance.now() - inicioCuenta, DURACION * 1000)
 }
 
+// empieza la cuenta atras, se llama cuando la cancion empieza a sonar (no antes)
+// cada 100ms actualiza el tiempo q queda y si llega a 5 seg corta y avisa al store
 function empezarCuenta() {
-  pararCuenta()
-  inicioCuenta = performance.now()
-  cuentaActiva.value = true
+  pararCuenta() // por si habia otra cuenta
+  inicioCuenta = performance.now() // apunto la hora de inicio
+  cuentaActiva.value = true // ya se puede responder
   intervalo = setInterval(() => {
     const ms = msTranscurridos()
     tiempoRestante.value = Math.max(0, DURACION - ms / 1000)
     if (ms >= DURACION * 1000) {
+      // se acabo el tiempo sin responder
       pararCuenta()
       audio.detener()
       gameStore.agotarTiempo(ms)
@@ -41,12 +51,16 @@ function empezarCuenta() {
   }, 100)
 }
 
+// para el setInterval y bloquea los botones
 function pararCuenta() {
   clearInterval(intervalo)
   intervalo = null
   cuentaActiva.value = false
 }
 
+// prepara cada pregunta nueva: resetea el tiempo y pone la cancion
+// le paso empezarCuenta como callback para q el composable la llame cuando suene
+// si el audio falla tambien empiezo la cuenta para q se pueda responder igual
 function prepararPregunta() {
   if (!pregunta.value) return
   pararCuenta()
@@ -58,16 +72,26 @@ function prepararPregunta() {
   })
 }
 
+// el watch vigila el indice: cuando el store hace indice++ se llama a prepararPregunta solo
+// immediate: true -> tambien se ejecuta nada mas aparecer el componente, si no la pregunta 1 no sonaria
 watch(() => gameStore.indice, prepararPregunta, { immediate: true })
 
+// se ejecuta cuando un answeroption hace emit('elegir', texto)
+// orden importante: primero mido el tiempo, luego paro todo, luego le paso la respuesta al store
 function elegirRespuesta(respuesta) {
-  if (respondida.value || !cuentaActiva.value) return
+  if (respondida.value || !cuentaActiva.value) return // ya respondio o aun no suena
   const ms = msTranscurridos()
   pararCuenta()
   audio.detener()
   gameStore.responder(respuesta, ms)
 }
 
+// decide de q color va cada boton, el orden de los if es lo q hace q funcione:
+// - sin responder -> normal
+// - la correcta -> verde siempre
+// - la q he pulsado (si no era la correcta) -> roja
+// - el resto -> apagadas
+// si se acaba el tiempo respuestaElegida esta vacia asi q solo sale la verde
 function estadoOpcion(opcion) {
   if (!respondida.value) return 'normal'
   if (opcion === pregunta.value.correcta) return 'correcta'
@@ -75,6 +99,7 @@ function estadoOpcion(opcion) {
   return 'apagada'
 }
 
+// si me voy a otra pagina a mitad de pregunta paro el setInterval (en una spa no se para solo)
 onBeforeUnmount(pararCuenta)
 </script>
 

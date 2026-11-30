@@ -4,10 +4,18 @@ import { RouterLink } from 'vue-router'
 import { useRankingStore } from '../stores/ranking'
 import RankingTable from '../components/ranking/RankingTable.vue'
 
+// vista del ranking: saca los datos del store y se los pasa a rankingtable por props
+
 const rankingStore = useRankingStore()
 
+// si no hay nadie en el ranking enseño el mensaje de "la primera cancion esta esperando"
 const hayPuntuaciones = computed(() => rankingStore.entradas.length > 0)
+
+// true si he jugado en esta visita (si no, no saco ningun aviso)
 const haJugado = computed(() => rankingStore.ultimoId !== null)
+
+// true si mi ultima partida esta en la lista de las 10
+// some devuelve true si alguno de la lista cumple la condicion
 const estaEnTop = computed(() =>
   rankingStore.entradas.some((entrada) => entrada.id === rankingStore.ultimoId),
 )

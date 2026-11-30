@@ -1,13 +1,21 @@
 <script setup>
+// un boton de respuesta (hay 4, los crea gameplay con v-for)
+// los datos le llegan del padre con props y cuando lo pulsas avisa al padre con un emit
+// el boton NO decide si has acertado, eso lo hace el padre/store
+
+// props = lo q me pasa gameplay
 const props = defineProps({
-  texto: { type: String, required: true },
-  numero: { type: Number, required: true },
-  estado: { type: String, default: 'normal' },
-  deshabilitada: { type: Boolean, default: false },
+  texto: { type: String, required: true }, // el texto de la respuesta
+  numero: { type: Number, required: true }, // 1, 2, 3 o 4
+  estado: { type: String, default: 'normal' }, // 'normal' | 'correcta' | 'incorrecta' | 'apagada' -> el color
+  deshabilitada: { type: Boolean, default: false }, // si se puede pulsar o no
 })
 
+// los eventos q puede mandar este componente al padre
 const emit = defineEmits(['elegir'])
 
+// al hacer click manda el evento 'elegir' con el texto
+// en gameplay esto llega a elegirRespuesta(texto) por el @elegir
 function pulsar() {
   emit('elegir', props.texto)
 }

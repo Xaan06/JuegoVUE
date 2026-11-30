@@ -1,12 +1,17 @@
 <script setup>
 import { computed } from 'vue'
 
+// el reproductor q se ve (onda, segundos y barra). no reproduce nada, solo lo dibuja
+// el sonido de verdad lo lleva useAudioClip
+
+// todo le llega de gameplay por props
 const props = defineProps({
-  estado: { type: String, required: true },
+  estado: { type: String, required: true }, // 'cargando' | 'sonando' | 'parado' | 'error'
   tiempoRestante: { type: Number, required: true },
   duracion: { type: Number, default: 5 },
 })
 
+// el texto q sale arriba segun el estado del audio
 const textoEstado = computed(() => {
   if (props.estado === 'cargando') return 'Cargando fragmento…'
   if (props.estado === 'sonando') return 'Sonando…'
@@ -14,7 +19,10 @@ const textoEstado = computed(() => {
   return 'Fragmento terminado'
 })
 
+// los segundos en formato reloj, 4.3 -> "0:05" (ceil redondea hacia arriba)
 const segundos = computed(() => `0:0${Math.ceil(props.tiempoRestante)}`)
+
+// cuanto ocupa la barra roja, 2.5 de 5 = 50%
 const porcentaje = computed(() => (props.tiempoRestante / props.duracion) * 100)
 </script>
 

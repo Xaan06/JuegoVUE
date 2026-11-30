@@ -5,8 +5,12 @@ import PlayerForm from '../components/game/PlayerForm.vue'
 import GamePlay from '../components/game/GamePlay.vue'
 import GameResult from '../components/game/GameResult.vue'
 
+// la vista del concurso. no pinta el juego, solo elige q componente sale segun la fase del store
+
 const gameStore = useGameStore()
 
+// cuando me voy a otra pagina reinicio la partida
+// el store no se borra solo al cambiar de pagina, si no al volver estaria la partida a medias
 onBeforeUnmount(() => gameStore.reiniciar())
 </script>
 

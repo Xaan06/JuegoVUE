@@ -1,12 +1,17 @@
 <script setup>
 import { computed } from 'vue'
 
+// el mensaje q sale despues de responder (acierto, fallo o tiempo)
+
+// me lo pasa gameplay por props
 const props = defineProps({
-  estado: { type: String, required: true },
-  correcta: { type: String, required: true },
-  nombre: { type: String, required: true },
+  estado: { type: String, required: true }, // 'acierto' | 'fallo' | 'tiempo'
+  correcta: { type: String, required: true }, // para decir cual era la buena
+  nombre: { type: String, required: true }, // para felicitar con el nombre
 })
 
+// elige el titulo y el texto segun el estado
+// devuelve un objeto con las dos cosas y en el template uso mensaje.titulo y mensaje.texto
 const mensaje = computed(() => {
   if (props.estado === 'acierto') {
     return { titulo: `¡Enhorabuena, ${props.nombre}!`, texto: 'Has acertado. +10 puntos.' }

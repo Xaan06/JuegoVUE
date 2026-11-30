@@ -4,8 +4,12 @@ import { RouterLink } from 'vue-router'
 import { useGameStore } from '../../stores/game'
 import { MAX_RANKING } from '../../stores/ranking'
 
+// pantalla del final. todo lo saca del store porque gameplay ya lo dejo apuntado ahi
+
 const gameStore = useGameStore()
 
+// la frase segun el % de aciertos
+// el orden de los if importa: primero el 100, luego >= 70... si pongo >= 40 primero el 80 entraria ahi
 const frase = computed(() => {
   const p = gameStore.precision
   if (p === 100) return '¡Oído absoluto! No se te ha escapado ni una.'
@@ -14,8 +18,10 @@ const frase = computed(() => {
   return 'Hoy no era tu día… ¡a seguir escuchando música!'
 })
 
+// true si he quedado del 1 al 10. lo uso en el template para el v-if de q mensaje sale
 const entraEnTop = computed(() => gameStore.posicionRanking <= MAX_RANKING)
 
+// boton volver a jugar: empieza otra partida con el mismo nombre sin volver al formulario
 function volverAJugar() {
   gameStore.iniciarPartida(gameStore.nombreJugador)
 }

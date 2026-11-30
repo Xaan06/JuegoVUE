@@ -1,6 +1,10 @@
 <script setup>
 import { useGameStore } from '../../stores/game'
 
+// barra de arriba con el nombre y los puntos
+// no tiene props, lo lee todo del store: esto es lo de hermanos con pinia
+// gameplay cambia los puntos en el store y aqui se ven al momento
+
 const gameStore = useGameStore()
 </script>
 
